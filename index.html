@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>松代中学校　職業選択アプリ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #FFF9E6; /* やわらかい薄黄色 */
+            --primary-color: #FF8B94; /* メインのピンク */
+            --text-color: #332C3B; /* 文字色はより濃くして見やすく */
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Kiwi Maru', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 35px 25px;
+            text-align: center;
+            border: 5px solid #FFEDD5;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #FF737E;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+        p.intro {
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* ボタン共通 */
+        .btn {
+            background: #FF737E;
+            color: white;
+            border: none;
+            padding: 16px 50px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #E55B66;
+            transition: transform 0.1s, box-shadow 0.1s;
+            font-weight: bold;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        /* 画面切り替え */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* 進捗バー */
+        .progress-container {
+            width: 100%;
+            background: #E2E8F0;
+            height: 16px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9AA2, #FFB7B2, #FFD166);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 🎯 質問カード（文字を大きく、見やすく調整） */
+        .card {
+            background: #FFF;
+            border: 4px solid #FFD6D6;
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(255, 139, 148, 0.1);
+        }
+
+        .card-category {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 16px;
+            align-self: center;
+            letter-spacing: 1px;
+        }
+
+        .cat-interest { background-color: #FF6B8B; }
+        .cat-aptitude { background-color: #48CAE4; }
+        .cat-value { background-color: #9B5DE5; }
+
+        .card-title {
+            font-size: 24px; /* 大きくしました */
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        .card-desc {
+            font-size: 19px; /* 大きくしました */
+            color: #3D4A5D;
+            line-height: 1.7;
+            font-weight: 500;
+            text-align: left;
+            padding: 0 10px;
+        }
+
+        /* 選択肢ボックス */
+        .box-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .choice-box {
+            padding: 18px;
+            border-radius: 18px;
+            border: 3px dashed #CBD5E1;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.2s;
+            background: #F8FAFC;
+        }
+
+        .box-yes { border-color: #FF8B94; color: #D1495B; background: #FFF0F2; }
+        .box-yes:hover { background: #FFE0E4; }
+        
+        .box-no { border-color: #00B4D8; color: #0077B6; background: #E0F7FA; }
+        .box-no:hover { background: #BEE9E8; }
+
+        .box-neutral { border-color: #94A3B8; color: #475569; background: #F1F5F9; }
+        .box-neutral:hover { background: #E2E8F0; }
+
+        /* 結果画面のレイアウト調整 */
+        .result-section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            background: #FFE8E8;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 25px 0 15px 0;
+            text-align: left;
+            border-left: 6px solid #FF737E;
+        }
+
+        .result-list {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            background: #F8FAFC;
+            border-left: 6px solid #64748B;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .item-rank1 { border-left-color: #FFD700; background: #FFFDF0; } /* 金 */
+        .item-rank2 { border-left-color: #C0C0C0; background: #F4F5F7; } /* 銀 */
+        .item-rank3 { border-left-color: #CD7F32; background: #FAF3EE; } /* 銅 */
+
+        .result-rank {
+            font-size: 14px;
+            font-weight: bold;
+            color: #64748B;
+        }
+        .item-rank1 .result-rank { color: #B8860B; }
+
+        .result-job {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 4px 0;
+            color: #111;
+        }
+
+        .result-desc {
+            font-size: 15px;
+            color: #4A5568;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <h1>松代中学校<br>職業選択アプリ</h1>
+        <p class="intro">いくつかの質問に答えて、自分にぴったりの「職業」と会社での「職種（役割）」を見つけてみよう！</p>
+        <button class="btn" onclick="startApp()">始める</button>
+    </div>
+
+    <div id="question-screen" class="screen">
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="question-card" class="card">
+            </div>
+        <div class="box-container">
+            <div class="choice-box box-yes" onclick="answerQuestion('yes')">👍 自分に合う</div>
+            <div class="choice-box box-neutral" onclick="answerQuestion('neutral')">😐 どちらでもない</div>
+            <div class="choice-box box-no" onclick="answerQuestion('no')">👎 自分に合わない</div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h1>診断結果発表！</h1>
+        <p style="font-size: 16px; margin-bottom: 10px;">あなたの回答から、2つの視点で相性の良い仕事をえらんだよ！</p>
+        
+        <div class="result-section-title">⭐ あなたに向いている【職業】ベスト3</div>
+        <div id="occupation-container" class="result-list"></div>
+
+        <div class="result-section-title">🏢 企業でのあなたに向いている【職種】ベスト3</div>
+        <div id="category-container" class="result-list"></div>
+
+        <button class="btn" onclick="resetApp()" style="margin-top: 25px; background: #64748B; box-shadow: 0 5px 0 #475569;">もう一度やる</button>
+    </div>
+</div>
+
+<script>
+// 質問データ
+const questions = [
+    { id: "R", cat: "興味", type: "interest", label: "cat-interest", title: "⚙️つくるのが好き", desc: "技術の授業、プラモデル、料理、マイクラでの建築など、何かを組み立てたり形にする時間が楽しい！" },
+    { id: "I", cat: "興味", type: "interest", label: "cat-interest", title: "🔬調べるのが好き", desc: "総合的な学習の時間や宿題で、気になるテーマをネットや本でトコトン調べて、答えを見つけるのがワクワクする！" },
+    { id: "A", cat: "興味", type: "interest", label: "cat-interest", title: "🎨表現するのが好き", desc: "美術や音楽、イラスト描き、動画編集、SNSの投稿、おしゃれなど、自分のセンスやアイデアを形にするのが得意！" },
+    { id: "S", cat: "興味", type: "interest", label: "cat-interest", title: "🤝人を助けるのが好き", desc: "友達に勉強を教えたり、相談に乗ったり、ボランティア活動など、誰かを支えて「ありがとう」と言われると嬉しい！" },
+    { id: "E", cat: "興味", type: "interest", label: "cat-interest", title: "💡リーダーになるのが好き", desc: "学級委員、部活の部長、行事の実行委員などで、みんなの意見をまとめたり、新しい提案をして引っ張っていくのが得意！" },
+    { id: "C", cat: "興味", type: "interest", label: "cat-interest", title: "📋繰り返すことが好き", desc: "ノートをきれいにまとめたり、プリントを順番通りに整理したり、決められたルールに沿ってコツコツ進めるのが気持ちいい！" },
+    { id: "think", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "💭考える・推理が得意", desc: "謎解きゲームや推理小説が好き。バラバラの情報を整理して、じっくり考えて正しい答えを導き出すのが得意！" },
+    { id: "math", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "🔢数に強い", desc: "数学の計算、グラフやデータを見るのが苦にならない。スポーツの成績やゲームの攻撃力などの「数字」を見るのが楽しい！" },
+    { id: "watch", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "👀観察することが得意", desc: "友達の髪型の変化や、教科書のちょっとした間違い、身の回りの小さな変化にすぐ気づくタイプだと思う！" },
+    { id: "spatial", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "🧮立体形を見抜く", desc: "数学の空間図形が得意だったり、頭の中で建物の形を想像できる。マイクラの立体建築や、3Dゲームの操作が得意！" },
+    { id: "image", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "🧩形のイメージに強い", desc: "間違い探しやパズルがパッと解ける。初めて行く場所でも、地図や案内図を見れば迷わずに目的地に行ける！" },
+    { id: "hand", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "🪛手先が器用", desc: "裁縫、消しゴムはんこ作り、タイピング、折り紙、細かい工具を使うなど、指先を使った細かい作業が得意！" },
+    { id: "sport", cat: "適性", type: "aptitude", label: "cat-aptitude", title: "🦶運動能力", desc: "体育の授業や部活動で体を動かすのが好き！体力に自信があったり、ダンスなどで体全体を使って表現できる！" },
+    { id: "self", cat: "価値観", type: "value", label: "cat-value", title: "🧭自分で決めたい", desc: "人から「こうしなさい」と言われるより、勉強のスケジュールや行動など、自分のやり方を自分で決めて動きたい！" },
+    { id: "idea", cat: "価値観", type: "value", label: "cat-value", title: "💡アイデアを形にしたい", desc: "「こんなイベントがあったら面白いかも！」「こんなゲームが欲しい！」など、新しいアイデアを思いついて実現させたい！" },
+    { id: "help", cat: "価値観", type: "value", label: "cat-value", title: "🤝人の役に立ちたい", desc: "自分のためだけでなく、身の回りの困っている人や、社会全体の役に立っていると実感できる仕事がしたい！" },
+    { id: "top", cat: "価値観", type: "value", label: "cat-value", title: "🧑‍🏫人の上に立ちたい", desc: "将来は会社の中で役職についたり、チームの責任者になって、みんなをまとめながら大きな仕事を動かしたい！" },
+    { id: "master", cat: "価値観", type: "value", label: "cat-value", title: "🛠専門を極めたい", desc: "いろんなことを広く浅くやるより、自分の大好きなことや、得意な1つの分野をトコトン極めてプロフェッショナルになりたい！" },
+    { id: "stable", cat: "価値観", type: "value", label: "cat-value", title: "💼安定を大事にしたい", desc: "ハラハラする挑戦よりも、お給料や休みがしっかりしていて、将来もずっと安心して働き続けられる環境がいい！" },
+    { id: "exp", cat: "価値観", type: "value", label: "cat-value", title: "🌍いろんな経験をしたい", desc: "毎日同じことの繰り返しではなく、新しい仕事、新しい場所、色々な人と出会うなど、変化と挑戦のある日々を送りたい！" },
+    { id: "free", cat: "価値観", type: "value", label: "cat-value", title: "🕊自由に生きたい", desc: "仕事ばかりの毎日ではなく、趣味の時間、友達や家族との時間もしっかり大切にできる、自由なライフスタイルが理想！" }
+];
+
+// 【追加改良】①職業名（具体的な仕事イメージ）のデータ
+const occupationDictionary = [
+    { name: "ゲームクリエイター・エンジニア", desc: "プログラムやシナリオを考え、世界中の人を熱中させるゲームを作る仕事。", weights: { R:2, A:1, spatial:2, idea:2, master:1 } },
+    { name: "建築士・大工", desc: "家やビルの図面を描いたり、実際に木や工具を使って建物を組み立てる仕事。", weights: { R:2, spatial:2, image:1, hand:2, master:1 } },
+    { name: "科学者・研究員", desc: "宇宙、生き物、新しい薬など、世の中の謎を実験やデータ分析で解き明かす仕事。", weights: { I:2, think:2, math:2, master:1 } },
+    { name: "イラストレーター・デザイナー", desc: "本、Web、ポスター、服などの見た目を美しく、魅力的にデザインする仕事。", weights: { A:2, image:2, hand:1, idea:2, free:1 } },
+    { name: "パティシエ・料理人", desc: "美味しい料理やお菓子を自分の手で作り、盛り付けのセンスでお客さんを笑顔にする仕事。", weights: { R:2, A:1, hand:2, idea:1, master:1 } },
+    { name: "教師・インストラクター", desc: "学校やスポーツジムなどで、勉強や技術を分かりやすく教え、成長を支える仕事。", weights: { S:2, E:1, help:2, top:1 } },
+    { name: "看護師・医療スタッフ", desc: "病院などで、病気やケガで困っている人を手当し、心と体の健康をサポートする仕事。", weights: { S:2, watch:2, hand:1, help:2, stable:1 } },
+    { name: "プロスポーツ選手・ダンサー", desc: "人並み外れた体力や運動神経を活かし、たくさんの人に感動や元気を届ける仕事。", weights: { sport:2, exp:1, master:1, self:1 } },
+    { name: "公務員（市役所・警察など）", desc: "地域のルールを守り、住民が毎日安全で安心して暮らせるように働く仕事。", weights: { C:2, watch:1, help:1, stable:2 } },
+    { name: "気象予報士・データアナリスト", desc: "天気や複雑なデータをじっくり観察し、未来に何が起こるかを推理して伝える仕事。", weights: { I:1, think:2, math:2, watch:2 } }
+];
+
+// ②職種名（一般的な企業における職種）のデータ
+const jobDictionary = [
+    { name: "営業・セールス", desc: "自社の製品やサービスを提案して、お客様の困りごとを解決する、会社の顔となるお仕事。", weights: { E:2, S:1, think:1, help:1, exp:1 } },
+    { name: "企画・マーケティング", desc: "世の中の流行を調査して、新しいヒット商品やサービス、売るための作戦を考えるお仕事。", weights: { I:2, A:1, E:1, think:1, idea:2 } },
+    { name: "研究・開発", desc: "未来の新しい技術を研究したり、今までにない製品の仕組みを実験して作り出すお仕事。", weights: { I:2, think:2, math:1, master:2 } },
+    { name: "製造・生産管理", desc: "工場などで実際にモノを作ったり、機械のメンテナンス、作るスケジュールを管理するお仕事。", weights: { R:2, C:1, hand:2, watch:1, stable:1 } },
+    { name: "総務・人事", desc: "社員が働きやすい環境を整えたり、新しい仲間を採用・育成して、会社の内側から支えるお仕事。", weights: { S:2, C:1, watch:1, help:2, stable:1 } },
+    { name: "経理・財務", desc: "会社の大切なお金の流れをきっちり計算し、記録・管理する、正確さが求められるお仕事。", weights: { C:2, math:2, watch:2, stable:2 } },
+    { name: "デザイン・クリエイティブ", desc: "商品のパッケージ、Webサイト、広告などの見た目を、美しく分かりやすく表現するお仕事。", weights: { A:2, spatial:1, image:2, hand:1, idea:2 } },
+    { name: "システムエンジニア(IT)", desc: "スマホアプリやゲーム、企業の便利なITシステムを、プログラムを組んで設計するお仕事。", weights: { I:1, C:1, think:2, math:1, master:1 } },
+    { name: "広報・IR", desc: "会社の魅力や最新のニュースを、テレビ、雑誌、SNSなどを使って世の中にアピールするお仕事。", weights: { A:1, E:1, exp:1, free:1 } },
+    { name: "バイヤー・購買", desc: "商品を作るために必要な材料や製品を、世界中から安くて良いものを見極めて買い付けるお仕事。", weights: { E:1, think:1, math:1, self:1, exp:1 } }
+];
+
+let currentQuestionIndex = 0;
+let userScores = {};
+
+function startApp() {
+    currentQuestionIndex = 0;
+    questions.forEach(q => userScores[q.id] = 0);
+    showScreen("question-screen");
+    renderQuestion();
+}
+
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+}
+
+function renderQuestion() {
+    const progress = (currentQuestionIndex / questions.length) * 100;
+    document.getElementById('progress-bar').style.width = `${progress}%`;
+
+    const q = questions[currentQuestionIndex];
+    const cardHtml = `
+        <span class="card-category ${q.label}">${q.cat}</span>
+        <div class="card-title">${q.title}</div>
+        <div class="card-desc">${q.desc}</div>
+    `;
+    document.getElementById('question-card').innerHTML = cardHtml;
+}
+
+function answerQuestion(choice) {
+    const q = questions[currentQuestionIndex];
+    
+    if (choice === 'yes') userScores[q.id] = 2;
+    else if (choice === 'neutral') userScores[q.id] = 1;
+    else userScores[q.id] = 0;
+
+    currentQuestionIndex++;
+
+    if (currentQuestionIndex < questions.length) {
+        renderQuestion();
+    } else {
+        document.getElementById('progress-bar').style.width = `100%`;
+        showResults();
+    }
+}
+
+// 共通のスコア計算関数
+function calculateRanking(dictionary) {
+    let rankings = dictionary.map(item => {
+        let score = 0;
+        for (const [key, weight] of Object.entries(item.weights)) {
+            if (userScores[key]) {
+                score += userScores[key] * weight;
+            }
+        }
+        return { name: item.name, desc: item.desc, score: score };
+    });
+    return rankings.sort((a, b) => b.score - a.score).slice(0, 3);
+}
+
+// 結果の表示
+function showResults() {
+    showScreen("result-screen");
+
+    // 1. 職業名の上位3つを計算
+    const topOccupations = calculateRanking(occupationDictionary);
+    renderResultList('occupation-container', topOccupations, "🥇", "🥈", "🥉");
+
+    // 2. 職種名の上位3つを計算
+    const topJobs = calculateRanking(jobDictionary);
+    renderResultList('category-container', topJobs, "⭐ 1位", "⭐ 2位", "⭐ 3位");
+}
+
+// 結果リストをHTMLに書き出す関数
+function renderResultList(containerId, items, r1, r2, r3) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    const badges = [r1, r2, r3];
+    const rankClasses = ["item-rank1", "item-rank2", "item-rank3"];
+
+    items.forEach((item, index) => {
+        const itemHtml = `
+            <div class="result-item ${rankClasses[index]}">
+                <div class="result-rank">${badges[index]}</div>
+                <div class="result-job">${item.name}</div>
+                <div class="result-desc">${item.desc}</div>
+            </div>
+        `;
+        container.innerHTML += itemHtml;
+    });
+}
+
+function resetApp() {
+    showScreen("start-screen");
+}
+</script>
+
+</body>
+</html>
